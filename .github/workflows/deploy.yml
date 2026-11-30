@@ -5,8 +5,10 @@ on:
     branches:
       - main
     paths:
+      - "georgia-demographic-atlas-georgian.zip"
       - "uploads/*.zip"
       - "uploads/*.ZIP"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -21,28 +23,31 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pages: write
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Extract the uploaded project archive
         id: extract
         shell: bash
         run: |
           shopt -s nullglob
-          archives=(uploads/*.zip uploads/*.ZIP)
+          archives=(georgia-demographic-atlas-georgian.zip uploads/*.zip uploads/*.ZIP)
           if (( ${#archives[@]} == 0 )); then
-            echo "No ZIP archive found. Upload the project ZIP into uploads/." >&2
+            echo "No ZIP archive found. Upload georgia-demographic-atlas-georgian.zip to the repository root or place one ZIP in uploads/." >&2
             exit 1
           fi
 
           if (( ${#archives[@]} > 1 )); then
-            echo "More than one ZIP archive found in uploads/. Keep only the intended project archive there." >&2
+            echo "More than one ZIP archive found. Keep only the intended project archive." >&2
             printf ' - %s\n' "${archives[@]}" >&2
             exit 1
           fi
@@ -62,6 +67,8 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload built website
         uses: actions/upload-pages-artifact@v4
@@ -72,6 +79,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
