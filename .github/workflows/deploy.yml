@@ -5,7 +5,8 @@ on:
     branches:
       - main
     paths:
-      - "uploads/**"
+      - "uploads/*.zip"
+      - "uploads/*.ZIP"
   workflow_dispatch:
 
 permissions:
